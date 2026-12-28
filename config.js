@@ -1,0 +1,4 @@
+window.ATAM = {
+  url: "PASTE_YOUR_PROJECT_URL",
+  key: "PASTE_YOUR_ANON_PUBLIC_KEY"
+};
