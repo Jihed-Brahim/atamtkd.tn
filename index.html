@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{if(sessionStorage.length){sessionStorage.clear();localStorage.removeItem('atam-data')}}catch(e){}</script>
+<script>/* PC: swallow rapid repeat clicks on the logo so the 5-click shortcut can't trigger */
+(()=>{let last=0;addEventListener('click',e=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||!e.target.closest?.('.brand'))return;const now=Date.now();if(now-last<1500){e.preventDefault();e.stopImmediatePropagation()}last=now},true)})();</script>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b1b4d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -785,9 +788,6 @@ seg.addEventListener('keydown',e=>{const r=document.documentElement.dir==='rtl'?
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(()=>place(cur,null,true))));
 addEventListener('resize',()=>place(cur,null,true));
 if(document.fonts)document.fonts.ready.then(()=>place(cur,null,true));
-const mainEl=document.querySelector('main');let tx=0,ty=0,sw=false;
-mainEl.addEventListener('touchstart',e=>{if(e.target.closest('.seg,.carousel')||e.touches.length>1||document.querySelector('dialog[open]')){sw=false;return}const t=e.touches[0];tx=t.clientX;ty=t.clientY;sw=true},{passive:true});
-mainEl.addEventListener('touchend',e=>{if(!sw||document.querySelector('dialog[open]'))return;sw=false;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6){const r=document.documentElement.dir==='rtl'?-1:1;const n=Math.max(0,Math.min(tabs.length-1,cur+(dx<0?1:-1)*r));if(n!==cur)show(n)}},{passive:true});
 const car=document.querySelector('.carousel'),dots=document.querySelector('.dots'),slides=[...car.querySelectorAll('img')];
 slides.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.addEventListener('click',()=>goTo(i));dots.appendChild(b)});
 const rtl=()=>document.documentElement.dir==='rtl'?-1:1;
