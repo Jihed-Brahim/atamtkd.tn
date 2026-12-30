@@ -542,6 +542,25 @@ html.ff .seg.glass{background-color:var(--card)!important}
 html.ff .hero.glass>canvas.flag,html.ff .card3d .face>canvas.flag{filter:none!important;transform:none!important}
 html.ff .w{filter:none}
 </style>
+<style>
+/* big screens: text and layout grow with the window */
+@media (min-width:1100px){
+html{font-size:clamp(100%,62.5% + .55vw,137.5%)}
+body{font-size:1rem}
+nav.glass .seg.glass.in-nav{width:min(32.5rem,44vw)}
+.stage{--cw:min(86vw,23.75rem,50svh)}
+}
+</style>
+<style>
+/* wide screens: paragraphs fill the card, info items sit side by side */
+@media (min-width:761px){
+section.panel p{max-width:none}
+#taekwondo .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem}
+#taekwondo .fact>div{grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}
+#taekwondo .fact .flab small{font-size:.9rem}
+#taekwondo .fact strong{font-size:1.1rem;padding:0;padding-inline-start:26px}
+}
+</style>
 </head>
 <body>
 <div class="splash" id="splash" role="presentation">
