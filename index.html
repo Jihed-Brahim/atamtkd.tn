@@ -542,25 +542,6 @@ html.ff .seg.glass{background-color:var(--card)!important}
 html.ff .hero.glass>canvas.flag,html.ff .card3d .face>canvas.flag{filter:none!important;transform:none!important}
 html.ff .w{filter:none}
 </style>
-<style>
-/* big screens: text and layout grow with the window */
-@media (min-width:1100px){
-html{font-size:clamp(100%,62.5% + .55vw,137.5%)}
-body{font-size:1rem}
-nav.glass .seg.glass.in-nav{width:min(32.5rem,44vw)}
-.stage{--cw:min(86vw,23.75rem,50svh)}
-}
-</style>
-<style>
-/* wide screens: paragraphs fill the card, info items sit side by side */
-@media (min-width:761px){
-section.panel p{max-width:none}
-#taekwondo .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem}
-#taekwondo .fact>div{grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}
-#taekwondo .fact .flab small{font-size:.9rem}
-#taekwondo .fact strong{font-size:1.1rem;padding:0;padding-inline-start:26px}
-}
-</style>
 </head>
 <body>
 <div class="splash" id="splash" role="presentation">
@@ -1414,5 +1395,65 @@ main .intro{max-width:46em}
 #taekwondo>div:nth-of-type(2)>div:nth-of-type(2) .word{display:grid;align-items:center;grid-template-columns:48px 5.4rem min(19em,100% - 48px - 5.4rem - 24px);justify-content:center}
 }
 </style>
+<style>
+/* same colors and sliding highlight as the language switcher */
+.mletters{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;gap:2px;width:fit-content;max-width:100%;box-sizing:border-box;margin:0 0 16px;padding:3px;border-radius:22px;background:var(--track);border:1px solid var(--line)}
+.mletters[hidden]{display:none}
+html .mletters button{position:relative;z-index:1;min-width:38px;min-height:34px;padding:6px 12px;border:0;border-radius:999px;background:none;color:var(--muted);font:600 .85rem 'Inter',Cairo,system-ui,sans-serif;cursor:pointer;transition:color .3s ease .08s,transform .2s cubic-bezier(.34,1.5,.64,1);animation:mpop .45s cubic-bezier(.34,1.5,.64,1) backwards;animation-delay:calc(var(--i)*40ms)}
+html .mletters button:hover{color:var(--head);transform:translateY(-2px)}
+html .mletters button:active{transform:scale(.9)}
+html .mletters button[aria-pressed=true]{color:#fff}
+html[data-theme=dark] .mletters button{color:rgba(255,255,255,.85)}
+html[data-theme=dark] .mletters button[aria-pressed=true]{color:#0b1b4d}
+.mslide{position:absolute;left:0;top:0;z-index:0;box-sizing:border-box;border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),var(--sg-thumb);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 6px 14px var(--sg-glow)}
+.mslide.go{transition:transform .45s cubic-bezier(.34,1.4,.64,1),width .45s cubic-bezier(.34,1.4,.64,1),height .3s}
+.mtable tr[hidden]{display:none!important}
+.mtable tbody tr.min{animation:mrow .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*60ms)}
+@keyframes mpop{from{opacity:0;transform:translateY(8px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes mrow{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html .mletters button,.mtable tbody tr.min{animation:none;transition:none}.mslide.go{transition:none}}
+</style>
+<script>
+/* members: filter by first letter of the name */
+(()=>{
+const table=document.querySelector('#members table');if(!table)return;
+const body=table.tBodies[0],bar=document.createElement('div');
+bar.className='mletters';bar.setAttribute('role','group');table.parentElement.before(bar);
+const TXT={en:['All','Filter by first letter'],fr:['Tous','Filtrer par première lettre'],ar:['الكل','تصفية حسب الحرف الأول']};
+let pick='';
+const slide=document.createElement('span');slide.className='mslide';slide.setAttribute('aria-hidden','true');
+function move(animate){
+  const b=bar.querySelector('button[aria-pressed=true]');if(!b||!b.offsetWidth)return;
+  slide.classList.toggle('go',animate);
+  slide.style.width=b.offsetWidth+'px';slide.style.height=b.offsetHeight+'px';
+  slide.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';
+}
+new ResizeObserver(()=>move(false)).observe(bar);
+/* É counts as E, and أ إ آ count as ا */
+const first=row=>([...(row.cells[0]?.textContent||'').trim().normalize('NFD').replace(/\p{M}/gu,'')][0]||'').toLocaleUpperCase();
+function apply(animate){
+  let n=0;
+  for(const row of body.rows){
+    row.hidden=!!pick&&first(row)!==pick;row.classList.remove('min');
+    if(!row.hidden&&animate){row.style.setProperty('--i',Math.min(n++,10));void row.offsetWidth;row.classList.add('min')}
+  }
+  for(const b of bar.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.letter===pick);
+  move(animate);
+}
+function build(){
+  const lang=document.documentElement.lang.slice(0,2),T=TXT[lang]||TXT.en;
+  const letters=[...new Set([...body.rows].map(first).filter(Boolean))].sort((a,b)=>a.localeCompare(b,lang));
+  if(!letters.includes(pick))pick='';
+  bar.hidden=!letters.length;bar.setAttribute('aria-label',T[1]);bar.textContent='';bar.append(slide);
+  for(const [i,letter] of ['',...letters].entries()){
+    const b=document.createElement('button');b.type='button';b.style.setProperty('--i',i);b.dataset.letter=letter;b.textContent=letter||T[0];
+    b.onclick=()=>{pick=letter;apply(true)};bar.append(b);
+  }
+  apply(false);
+}
+new MutationObserver(build).observe(body,{childList:true});
+build();
+})();
+</script>
 </body>
 </html>
