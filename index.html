@@ -1399,7 +1399,8 @@ main .intro{max-width:46em}
 /* same colors and sliding highlight as the language switcher */
 .mletters{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;gap:2px;width:fit-content;max-width:100%;box-sizing:border-box;margin:0 0 16px;padding:3px;border-radius:22px;background:var(--track);border:1px solid var(--line)}
 .mletters[hidden]{display:none}
-html .mletters button{position:relative;z-index:1;min-width:38px;min-height:34px;padding:6px 12px;border:0;border-radius:999px;background:none;color:var(--muted);font:600 .85rem 'Inter',Cairo,system-ui,sans-serif;cursor:pointer;transition:color .3s ease .08s,transform .2s cubic-bezier(.34,1.5,.64,1);animation:mpop .45s cubic-bezier(.34,1.5,.64,1) backwards;animation-delay:calc(var(--i)*40ms)}
+html .mletters button{position:relative;z-index:1;min-width:38px;min-height:34px;padding:6px 12px;border:0;border-radius:999px;background:none;color:var(--muted);font:600 .85rem 'Inter',Cairo,system-ui,sans-serif;cursor:pointer;transition:color .3s ease .08s,transform .2s cubic-bezier(.34,1.5,.64,1);animation:mpop .45s cubic-bezier(.34,1.5,.64,1) backwards;animation-delay:calc(var(--i)*15ms)}
+html .mletters button:disabled{opacity:.3;cursor:default;transform:none}
 html .mletters button:hover{color:var(--head);transform:translateY(-2px)}
 html .mletters button:active{transform:scale(.9)}
 html .mletters button[aria-pressed=true]{color:#fff}
@@ -1442,11 +1443,13 @@ function apply(animate){
 }
 function build(){
   const lang=document.documentElement.lang.slice(0,2),T=TXT[lang]||TXT.en;
-  const letters=[...new Set([...body.rows].map(first).filter(Boolean))].sort((a,b)=>a.localeCompare(b,lang));
+  const letters=[...(lang==='ar'?'ابتثجحخدذرزسشصضطظعغفقكلمنهوي':'ABCDEFGHIJKLMNOPQRSTUVWXYZ')];
+  const used=new Set([...body.rows].map(first));
   if(!letters.includes(pick))pick='';
-  bar.hidden=!letters.length;bar.setAttribute('aria-label',T[1]);bar.textContent='';bar.append(slide);
+  bar.hidden=!body.rows.length;bar.setAttribute('aria-label',T[1]);bar.textContent='';bar.append(slide);
   for(const [i,letter] of ['',...letters].entries()){
-    const b=document.createElement('button');b.type='button';b.style.setProperty('--i',i);b.dataset.letter=letter;b.textContent=letter||T[0];
+    const b=document.createElement('button');b.type='button';b.style.setProperty('--i',i);b.dataset.letter=letter;b.textContent=letter==='ا'?'أ':letter||T[0];
+    b.disabled=!!letter&&!used.has(letter);
     b.onclick=()=>{pick=letter;apply(true)};bar.append(b);
   }
   apply(false);
