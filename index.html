@@ -5,6 +5,29 @@
 <script>/* PC: swallow rapid repeat clicks on the logo so the 5-click shortcut can't trigger */
 (()=>{let last=0;addEventListener('click',e=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||!e.target.closest?.('.brand'))return;const now=Date.now();if(now-last<1500){e.preventDefault();e.stopImmediatePropagation()}last=now},true)})();</script>
 <meta charset="utf-8">
+<script>
+/* light version: switched on automatically for weak devices (test with ?lite=1 or ?lite=0) */
+(function(){
+var root=document.documentElement,store;try{store=sessionStorage}catch(e){}
+function on(){root.classList.add('lite');try{store.setItem('atam-lite','1')}catch(e){}}
+var q=/[?&]lite=([01])/.exec(location.search),saved;try{saved=store.getItem('atam-lite')}catch(e){}
+if(q){try{store.setItem('atam-lite',q[1])}catch(e){}saved=q[1]}
+if(saved==='1')return on();
+if(saved==='0')return;
+var n=navigator,mem=n.deviceMemory,cores=n.hardwareConcurrency||8,net=n.connection||{};
+if(net.saveData||(mem&&mem<=4)||(!mem&&cores<=2))return on();
+/* the rest, iPhones included, are judged by how smoothly they really draw */
+var times=[],last=0;
+function probe(t){
+  if(document.hidden){last=0}
+  else{if(last)times.push(t-last);last=t}
+  if(times.length<50)return requestAnimationFrame(probe);
+  times.sort(function(a,b){return a-b});
+  if(times[25]>24||times[40]>45)on();
+}
+setTimeout(function(){requestAnimationFrame(probe)},400);
+})();
+</script>
 <meta name="theme-color" content="#0b1b4d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amateurs Taekwondo Association Monastir</title>
@@ -552,10 +575,10 @@ html.ff .w{filter:none}
 .in-orbit{position:absolute;inset:0;opacity:0;pointer-events:none;filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 18px var(--c))}
 .in-orbit b{position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 30%,var(--c) 80%,#fff 99%,transparent);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:inSpin var(--t) linear infinite var(--dir)}
 .go .in-orbit{animation:inOrbit 2.5s cubic-bezier(.55,0,.25,1) forwards,inAway .5s 2.5s ease-out forwards}
-.in-rays{position:absolute;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;border-radius:50%;opacity:0;pointer-events:none;background:repeating-conic-gradient(transparent 0 7deg,rgba(130,160,255,.13) 11deg,transparent 15deg 24deg),repeating-conic-gradient(from 9deg,transparent 0 17deg,rgba(255,90,100,.1) 22deg,transparent 27deg 40deg);-webkit-mask:radial-gradient(closest-side,#000 5%,transparent 75%);mask:radial-gradient(closest-side,#000 5%,transparent 75%)}
+.in-rays{position:absolute;left:50%;top:40%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;opacity:0;pointer-events:none;background:repeating-conic-gradient(transparent 0 7deg,rgba(130,160,255,.13) 11deg,transparent 15deg 24deg),repeating-conic-gradient(from 9deg,transparent 0 17deg,rgba(255,90,100,.1) 22deg,transparent 27deg 40deg);-webkit-mask:radial-gradient(closest-side,#000 5%,transparent 75%);mask:radial-gradient(closest-side,#000 5%,transparent 75%)}
 .in-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(26px,5svh,44px);padding:20px;text-align:center}
 .in-mark{position:relative;width:min(48vw,200px,28svh);aspect-ratio:1;flex:none}
-.in-mark img{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%;opacity:0;will-change:transform}
+.in-mark img{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%;-webkit-clip-path:circle(49.7%);clip-path:circle(49.7%);opacity:0;will-change:transform}
 .in-halo{position:absolute;inset:-55%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(255,255,255,.35),rgba(230,33,40,.28) 45%,rgba(50,80,220,.16) 68%,transparent)}
 .in-glint{position:absolute;inset:0;z-index:2;border-radius:50%;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%) 165% 0/270% 100% no-repeat;mix-blend-mode:overlay}
 .in-flare{position:absolute;left:-10%;right:-10%;top:50%;height:2px;margin-top:-1px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(120,150,255,.7) 30%,#fff 50%,rgba(255,110,120,.7) 70%,transparent);box-shadow:0 0 24px 3px rgba(160,185,255,.55)}
@@ -625,21 +648,32 @@ document.documentElement.classList.add('splashing','flying');
     var target=document.querySelector('.hero img.logo');
     if(!target||!logo.animate){finish();return}
     scrollTo(0,0);
-    sp.style.animation='none';sk.style.display='none';
+    sp.style.animation='none';sp.style.pointerEvents='none';sk.style.display='none';
+    sp.classList.add('leaving');
     sp.querySelector('.in-text').classList.add('out');
-    [].forEach.call(sp.querySelectorAll('.in-rays,.in-mark>:not(img)'),function(e){e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:700,easing:'ease-out',fill:'forwards'})});
+    var extras=[].slice.call(sp.querySelectorAll('.in-rays,.in-mark>:not(img)'));
+    extras.forEach(function(e){e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:280,easing:'ease-out',fill:'forwards'})});
     logo.style.animation='none';logo.style.opacity='1';
-    sp.style.pointerEvents='none';
+    /* the page appears fully laid out while it is still covered */
+    root.classList.add('handover');root.classList.remove('splashing');
+    wait(300).then(function(){requestAnimationFrame(function(){requestAnimationFrame(move)})});
+    function move(){
+    if(!sp.isConnected)return;
+    extras.forEach(function(e){e.style.display='none'});
     var a=logo.getBoundingClientRect(),t=target.getBoundingClientRect();
     var dx=t.left+t.width/2-(a.left+a.width/2),dy=t.top+t.height/2-(a.top+a.height/2),sc=t.width/a.width;
-    /* take on the page logo's ring on the way, so the final swap can't be seen */
-    var ring=getComputedStyle(target).boxShadow,end={transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+sc+')'};
-    if(ring!=='none')end.boxShadow=ring.replace(/(-?[\d.]+)px/g,function(m,v){return v/sc+'px'});
-    var fly=logo.animate([{transform:'translate3d(0,0,0) scale(1)',boxShadow:getComputedStyle(logo).boxShadow},end],{duration:1200,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
-    sp.querySelector('.in-bg').animate([{opacity:1},{opacity:0}],{duration:1050,delay:150,easing:'ease-in-out',fill:'forwards'});
-    setTimeout(function(){root.classList.remove('splashing')},450);
-    fly.onfinish=function(){requestAnimationFrame(finish)};
-    setTimeout(finish,1800);
+    var how={duration:950,easing:'cubic-bezier(.45,0,.15,1)',fill:'forwards'};
+    var fly=logo.animate([{transform:'translate3d(0,0,0) scale(1)'},{transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+sc+')'}],how);
+    sp.querySelector('.in-bg').animate([{opacity:1},{opacity:0}],how);
+    /* the page logo's white ring grows in after the swap */
+    fly.onfinish=function(){requestAnimationFrame(function(){
+      var ring=getComputedStyle(target).boxShadow;
+      finish();
+      if(ring!=='none')target.animate([{boxShadow:'0 0 0 0 rgba(255,255,255,0)'},{boxShadow:ring}],{duration:450,easing:'ease-out'});
+      setTimeout(function(){root.classList.remove('handover')},100);
+    })};
+    setTimeout(finish,1600);
+    }
   });
 })();
 </script>
@@ -1039,7 +1073,7 @@ img.data[k+3]=255}
 list.forEach(function(g){if(g.canvas.parentNode!==g.el)g.el.appendChild(g.canvas);g.putImageData(img,0,0)})}
 function tick(now){
 requestAnimationFrame(tick);
-var dt=Math.min((now-last)/1000,FF?.1:.05);if(dt<(FF?.066:.03)||document.querySelector('.mstage'))return;last=now;
+var dt=Math.min((now-last)/1000,FF?.1:.05);if(dt<(FF?.066:.03)||document.querySelector('.mstage,.kintro')||document.documentElement.classList.contains('lite'))return;last=now;
 P.forEach(function(p){
 if(now>p.next){p.tx=rnd();p.ty=rnd();p.next=now+1500+Math.random()*3000}
 p.vx+=((p.tx-p.x)*.9-p.vx*1.4)*dt;p.vy+=((p.ty-p.y)*.9-p.vy*1.4)*dt;
@@ -1502,14 +1536,17 @@ build();
 })();
 </script>
 <style>
-/* intro background: colour glows, fine hexagon mat and film grain */
-.in-bg{background:
+/* intro background: colour glows, drifting silk lines and fine grain */
+.in-bg{overflow:hidden;will-change:opacity;background:
 radial-gradient(60% 45% at 88% 6%,rgba(52,90,230,.34),transparent 70%),
 radial-gradient(65% 45% at 8% 96%,rgba(230,33,40,.26),transparent 70%),
 radial-gradient(ellipse at 50% 40%,#142257 0,#080f30 45%,#02040d 100%)}
-.in-bg::before,.in-bg::after{content:"";position:absolute;inset:0;pointer-events:none}
-.in-bg::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72.75'%3E%3Cpath d='M21 0v12.12L0 24.25v24.25l21 12.13v12.12M21 12.12l21 12.13v24.25L21 60.63' fill='none' stroke='%238ea6ff' stroke-opacity='.2'/%3E%3C/svg%3E");-webkit-mask:radial-gradient(ellipse at 50% 40%,transparent 8%,#000 45%,rgba(0,0,0,.25) 100%);mask:radial-gradient(ellipse at 50% 40%,transparent 8%,#000 45%,rgba(0,0,0,.25) 100%)}
-.in-bg::after{opacity:.17;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.in-bg::before,.in-bg::after{content:"";position:absolute;pointer-events:none}
+.in-bg::before{inset:-6%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201200%201200%27%20preserveAspectRatio%3D%27xMidYMid%20slice%27%20fill%3D%27none%27%20stroke-width%3D%271.1%27%3E%3Cpath%20d%3D%27M-50%20190%20C%20250%2020.0%2C%20520%20360.0%2C%20800%20130.0%20S%201100%2088.0%2C%201250%20166.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.04%27/%3E%3Cpath%20d%3D%27M-50%20197%20C%20250%2022.8%2C%20520%20370.5%2C%20800%20135.6%20S%201100%2090.1%2C%201250%20173.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.07%27/%3E%3Cpath%20d%3D%27M-50%20204%20C%20250%2025.6%2C%20520%20381.0%2C%20800%20141.2%20S%201100%2092.2%2C%201250%20180.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.10%27/%3E%3Cpath%20d%3D%27M-50%20211%20C%20250%2028.4%2C%20520%20391.5%2C%20800%20146.8%20S%201100%2094.3%2C%201250%20187.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.13%27/%3E%3Cpath%20d%3D%27M-50%20218%20C%20250%2031.200000000000003%2C%20520%20402.0%2C%20800%20152.4%20S%201100%2096.4%2C%201250%20194.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.15%27/%3E%3Cpath%20d%3D%27M-50%20225%20C%20250%2034.0%2C%20520%20412.5%2C%20800%20158.0%20S%201100%2098.5%2C%201250%20201.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.18%27/%3E%3Cpath%20d%3D%27M-50%20232%20C%20250%2036.8%2C%20520%20423.0%2C%20800%20163.6%20S%201100%20100.6%2C%201250%20208.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.21%27/%3E%3Cpath%20d%3D%27M-50%20239%20C%20250%2039.6%2C%20520%20433.5%2C%20800%20169.2%20S%201100%20102.7%2C%201250%20215.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.24%27/%3E%3Cpath%20d%3D%27M-50%20246%20C%20250%2042.400000000000006%2C%20520%20444.0%2C%20800%20174.8%20S%201100%20104.8%2C%201250%20222.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.27%27/%3E%3Cpath%20d%3D%27M-50%20253%20C%20250%2045.2%2C%20520%20454.5%2C%20800%20180.4%20S%201100%20106.9%2C%201250%20229.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.30%27/%3E%3Cpath%20d%3D%27M-50%20260%20C%20250%2048.0%2C%20520%20465.0%2C%20800%20186.0%20S%201100%20109.0%2C%201250%20236.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.33%27/%3E%3Cpath%20d%3D%27M-50%20267%20C%20250%2050.8%2C%20520%20475.5%2C%20800%20191.6%20S%201100%20111.1%2C%201250%20243.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.33%27/%3E%3Cpath%20d%3D%27M-50%20274%20C%20250%2053.6%2C%20520%20486.0%2C%20800%20197.2%20S%201100%20113.2%2C%201250%20250.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.30%27/%3E%3Cpath%20d%3D%27M-50%20281%20C%20250%2056.4%2C%20520%20496.5%2C%20800%20202.8%20S%201100%20115.3%2C%201250%20257.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.27%27/%3E%3Cpath%20d%3D%27M-50%20288%20C%20250%2059.2%2C%20520%20507.0%2C%20800%20208.4%20S%201100%20117.4%2C%201250%20264.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.24%27/%3E%3Cpath%20d%3D%27M-50%20295%20C%20250%2062.0%2C%20520%20517.5%2C%20800%20214.0%20S%201100%20119.5%2C%201250%20271.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.21%27/%3E%3Cpath%20d%3D%27M-50%20302%20C%20250%2064.80000000000001%2C%20520%20528.0%2C%20800%20219.60000000000002%20S%201100%20121.6%2C%201250%20278.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.18%27/%3E%3Cpath%20d%3D%27M-50%20309%20C%20250%2067.6%2C%20520%20538.5%2C%20800%20225.2%20S%201100%20123.69999999999999%2C%201250%20285.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.15%27/%3E%3Cpath%20d%3D%27M-50%20316%20C%20250%2070.4%2C%20520%20549.0%2C%20800%20230.8%20S%201100%20125.8%2C%201250%20292.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.13%27/%3E%3Cpath%20d%3D%27M-50%20323%20C%20250%2073.2%2C%20520%20559.5%2C%20800%20236.4%20S%201100%20127.9%2C%201250%20299.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.10%27/%3E%3Cpath%20d%3D%27M-50%20330%20C%20250%2076.0%2C%20520%20570.0%2C%20800%20242.0%20S%201100%20130.0%2C%201250%20306.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.07%27/%3E%3Cpath%20d%3D%27M-50%20337%20C%20250%2078.80000000000001%2C%20520%20580.5%2C%20800%20247.60000000000002%20S%201100%20132.1%2C%201250%20313.0%27%20stroke%3D%27%236f8cff%27%20stroke-opacity%3D%270.04%27/%3E%3Cpath%20d%3D%27M-50%20900%20C%20250%20710.0%2C%20520%201090.0%2C%20800%20750.0%20S%201100%20786.0%2C%201250%20840.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.04%27/%3E%3Cpath%20d%3D%27M-50%20908%20C%20250%20713.2%2C%20520%201102.0%2C%20800%20756.4%20S%201100%20788.4%2C%201250%20848.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.07%27/%3E%3Cpath%20d%3D%27M-50%20916%20C%20250%20716.4%2C%20520%201114.0%2C%20800%20762.8%20S%201100%20790.8%2C%201250%20856.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.10%27/%3E%3Cpath%20d%3D%27M-50%20924%20C%20250%20719.6%2C%20520%201126.0%2C%20800%20769.2%20S%201100%20793.2%2C%201250%20864.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.13%27/%3E%3Cpath%20d%3D%27M-50%20932%20C%20250%20722.8%2C%20520%201138.0%2C%20800%20775.6%20S%201100%20795.6%2C%201250%20872.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.15%27/%3E%3Cpath%20d%3D%27M-50%20940%20C%20250%20726.0%2C%20520%201150.0%2C%20800%20782.0%20S%201100%20798.0%2C%201250%20880.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.18%27/%3E%3Cpath%20d%3D%27M-50%20948%20C%20250%20729.2%2C%20520%201162.0%2C%20800%20788.4%20S%201100%20800.4%2C%201250%20888.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.21%27/%3E%3Cpath%20d%3D%27M-50%20956%20C%20250%20732.4%2C%20520%201174.0%2C%20800%20794.8%20S%201100%20802.8%2C%201250%20896.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.24%27/%3E%3Cpath%20d%3D%27M-50%20964%20C%20250%20735.6%2C%20520%201186.0%2C%20800%20801.2%20S%201100%20805.2%2C%201250%20904.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.27%27/%3E%3Cpath%20d%3D%27M-50%20972%20C%20250%20738.8%2C%20520%201198.0%2C%20800%20807.6%20S%201100%20807.6%2C%201250%20912.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.30%27/%3E%3Cpath%20d%3D%27M-50%20980%20C%20250%20742.0%2C%20520%201210.0%2C%20800%20814.0%20S%201100%20810.0%2C%201250%20920.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.33%27/%3E%3Cpath%20d%3D%27M-50%20988%20C%20250%20745.2%2C%20520%201222.0%2C%20800%20820.4%20S%201100%20812.4%2C%201250%20928.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.33%27/%3E%3Cpath%20d%3D%27M-50%20996%20C%20250%20748.4%2C%20520%201234.0%2C%20800%20826.8%20S%201100%20814.8%2C%201250%20936.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.30%27/%3E%3Cpath%20d%3D%27M-50%201004%20C%20250%20751.6%2C%20520%201246.0%2C%20800%20833.2%20S%201100%20817.2%2C%201250%20944.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.27%27/%3E%3Cpath%20d%3D%27M-50%201012%20C%20250%20754.8%2C%20520%201258.0%2C%20800%20839.6%20S%201100%20819.6%2C%201250%20952.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.24%27/%3E%3Cpath%20d%3D%27M-50%201020%20C%20250%20758.0%2C%20520%201270.0%2C%20800%20846.0%20S%201100%20822.0%2C%201250%20960.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.21%27/%3E%3Cpath%20d%3D%27M-50%201028%20C%20250%20761.2%2C%20520%201282.0%2C%20800%20852.4%20S%201100%20824.4%2C%201250%20968.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.18%27/%3E%3Cpath%20d%3D%27M-50%201036%20C%20250%20764.4%2C%20520%201294.0%2C%20800%20858.8%20S%201100%20826.8%2C%201250%20976.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.15%27/%3E%3Cpath%20d%3D%27M-50%201044%20C%20250%20767.6%2C%20520%201306.0%2C%20800%20865.2%20S%201100%20829.2%2C%201250%20984.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.13%27/%3E%3Cpath%20d%3D%27M-50%201052%20C%20250%20770.8%2C%20520%201318.0%2C%20800%20871.6%20S%201100%20831.6%2C%201250%20992.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.10%27/%3E%3Cpath%20d%3D%27M-50%201060%20C%20250%20774.0%2C%20520%201330.0%2C%20800%20878.0%20S%201100%20834.0%2C%201250%201000.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.07%27/%3E%3Cpath%20d%3D%27M-50%201068%20C%20250%20777.2%2C%20520%201342.0%2C%20800%20884.4%20S%201100%20836.4%2C%201250%201008.0%27%20stroke%3D%27%23ff4652%27%20stroke-opacity%3D%270.04%27/%3E%3Cpath%20d%3D%27M-50%20760%20C%20250%20640.0%2C%20520%20880.0%2C%20800%20670.0%20S%201100%20688.0%2C%201250%20724.0%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.04%27/%3E%3Cpath%20d%3D%27M-50%20766%20C%20250%20642.4%2C%20520%20889.0%2C%20800%20674.8%20S%201100%20689.8%2C%201250%20730.0%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.13%27/%3E%3Cpath%20d%3D%27M-50%20772%20C%20250%20644.8%2C%20520%20898.0%2C%20800%20679.6%20S%201100%20691.6%2C%201250%20736.0%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.21%27/%3E%3Cpath%20d%3D%27M-50%20778%20C%20250%20647.2%2C%20520%20907.0%2C%20800%20684.4%20S%201100%20693.4%2C%201250%20742.0%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.30%27/%3E%3Cpath%20d%3D%27M-50%20784%20C%20250%20649.6%2C%20520%20916.0%2C%20800%20689.2%20S%201100%20695.2%2C%201250%20748.0%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.30%27/%3E%3Cpath%20d%3D%27M-50%20790%20C%20250%20652.0%2C%20520%20925.0%2C%20800%20694.0%20S%201100%20697.0%2C%201250%20754.0%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.21%27/%3E%3Cpath%20d%3D%27M-50%20796%20C%20250%20654.4%2C%20520%20934.0%2C%20800%20698.8%20S%201100%20698.8%2C%201250%20760.0%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.13%27/%3E%3Cpath%20d%3D%27M-50%20802%20C%20250%20656.8%2C%20520%20943.0%2C%20800%20703.6%20S%201100%20700.6%2C%201250%20766.0%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%270.04%27/%3E%3C/svg%3E") center/cover no-repeat;animation:inSilk 6s ease-out both;will-change:transform}
+.kintro.leaving .in-bg::before{animation-play-state:paused}
+html.handover .hero.glass>*{transition:none!important}
+.in-bg::after{inset:0;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes inSilk{from{opacity:0;transform:scale(1.12) translateX(-2%)}30%{opacity:1}to{opacity:1;transform:none}}
 /* the whole site a size smaller */
 main,body>nav.glass{zoom:.88}
 /* phones: the letter filter is one row you can swipe */
@@ -1519,6 +1556,32 @@ main,body>nav.glass{zoom:.88}
 html .mletters button{flex:none}
 main,body>nav.glass{zoom:.85}
 }
+</style>
+<style>
+/* phones: smaller menu */
+@media(max-width:760px){
+html .mdraw{width:min(196px,calc(100vw - 20px));padding:5px;gap:2px}
+html .mdraw .mitem{min-height:39px;gap:10px;padding:0 13px;font-size:.88rem}
+html .mdraw .mitem svg{width:17px;height:17px}
+html .mdraw .msel,html .mdraw .mhl{height:39px}
+}
+/* ---- light version: keeps movement and gradients, drops the costly effects ---- */
+html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite nav.glass,html.lite .mdraw,html.lite .seg.glass{background-color:#f6f8fd!important}
+html.lite[data-theme=dark] nav.glass,html.lite[data-theme=dark] .mdraw,html.lite[data-theme=dark] .seg.glass{background-color:#111a3c!important}
+html.lite section.glass,html.lite .banner,html.lite .hero.glass{box-shadow:0 2px 8px rgba(15,30,80,.1)}
+html.lite .mdraw::before,html.lite .mgl{display:none}
+/* the moving card becomes a moving gradient */
+html.lite .hero.glass>canvas.flag,html.lite .card3d .face>canvas.flag{display:none}
+html.lite .hero.glass,html.lite .card3d .face{background:linear-gradient(115deg,#082199 0 22%,#c9cfe2 45%,#ea1d25 70% 100%)!important;background-size:170% 100%!important;animation:liteflag 10s ease-in-out infinite alternate}
+@keyframes liteflag{from{background-position:0 0}to{background-position:100% 0}}
+/* intro */
+html.lite .in-bg::before,html.lite .in-bg::after,html.lite .in-rays,html.lite .in-ripple,html.lite .in-glint,html.lite .in-flare{display:none}
+html.lite .in-orbit{filter:none}
+html.lite .go .in-mark img{animation-name:liteLogo}
+html.lite .go .in-title span{animation-name:liteWord,inShine}
+@keyframes liteLogo{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes liteWord{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 </style>
 </body>
 </html>
