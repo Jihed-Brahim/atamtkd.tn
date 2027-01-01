@@ -5,29 +5,7 @@
 <script>/* PC: swallow rapid repeat clicks on the logo so the 5-click shortcut can't trigger */
 (()=>{let last=0;addEventListener('click',e=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||!e.target.closest?.('.brand'))return;const now=Date.now();if(now-last<1500){e.preventDefault();e.stopImmediatePropagation()}last=now},true)})();</script>
 <meta charset="utf-8">
-<script>
-/* light version: switched on automatically for weak devices (test with ?lite=1 or ?lite=0) */
-(function(){
-var root=document.documentElement,store;try{store=sessionStorage}catch(e){}
-function on(){root.classList.add('lite');try{store.setItem('atam-lite','1')}catch(e){}}
-var q=/[?&]lite=([01])/.exec(location.search),saved;try{saved=store.getItem('atam-lite')}catch(e){}
-if(q){try{store.setItem('atam-lite',q[1])}catch(e){}saved=q[1]}
-if(saved==='1')return on();
-if(saved==='0')return;
-var n=navigator,mem=n.deviceMemory,cores=n.hardwareConcurrency||8,net=n.connection||{};
-if(net.saveData||(mem&&mem<=4)||(!mem&&cores<=2))return on();
-/* the rest, iPhones included, are judged by how smoothly they really draw */
-var times=[],last=0;
-function probe(t){
-  if(document.hidden){last=0}
-  else{if(last)times.push(t-last);last=t}
-  if(times.length<50)return requestAnimationFrame(probe);
-  times.sort(function(a,b){return a-b});
-  if(times[25]>24||times[40]>45)on();
-}
-setTimeout(function(){requestAnimationFrame(probe)},400);
-})();
-</script>
+<script>/* light version: only when the visitor chose it */try{if(localStorage.getItem('atam-lite')==='1')document.documentElement.classList.add('lite')}catch(e){}</script>
 <meta name="theme-color" content="#0b1b4d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amateurs Taekwondo Association Monastir</title>
@@ -629,7 +607,7 @@ document.documentElement.classList.add('splashing','flying');
   var root=document.documentElement,sp=document.getElementById('splash');
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   function finish(){root.classList.remove('splashing','flying');root.style.overflow='';if(sp&&sp.parentNode)sp.parentNode.removeChild(sp)}
-  if(!sp||matchMedia('(prefers-reduced-motion:reduce)').matches){finish();return}
+  if(!sp||root.classList.contains('lite')||matchMedia('(prefers-reduced-motion:reduce)').matches){finish();return}
   root.style.overflow='hidden';scrollTo(0,0);
   var L={en:{t:'Amateurs Taekwondo Association Monastir',v:['Respect','Discipline','Inner strength'],s:'Skip'},
     fr:{t:'Association des Amateurs de Taekwondo de Monastir',v:['Respect','Discipline','Force int\u00e9rieure'],s:'Passer'},
@@ -1073,7 +1051,7 @@ img.data[k+3]=255}
 list.forEach(function(g){if(g.canvas.parentNode!==g.el)g.el.appendChild(g.canvas);g.putImageData(img,0,0)})}
 function tick(now){
 requestAnimationFrame(tick);
-var dt=Math.min((now-last)/1000,FF?.1:.05);if(dt<(FF?.066:.03)||document.querySelector('.mstage,.kintro')||document.documentElement.classList.contains('lite'))return;last=now;
+var dt=Math.min((now-last)/1000,FF?.1:.05);if(dt<(FF?.066:.03)||document.querySelector('.mstage,.kintro'))return;last=now;
 P.forEach(function(p){
 if(now>p.next){p.tx=rnd();p.ty=rnd();p.next=now+1500+Math.random()*3000}
 p.vx+=((p.tx-p.x)*.9-p.vx*1.4)*dt;p.vy+=((p.ty-p.y)*.9-p.vy*1.4)*dt;
@@ -1558,12 +1536,12 @@ main,body>nav.glass{zoom:.85}
 }
 </style>
 <style>
-/* phones: smaller menu */
+/* phones: menu size */
 @media(max-width:760px){
-html .mdraw{width:min(196px,calc(100vw - 20px));padding:5px;gap:2px}
-html .mdraw .mitem{min-height:39px;gap:10px;padding:0 13px;font-size:.88rem}
-html .mdraw .mitem svg{width:17px;height:17px}
-html .mdraw .msel,html .mdraw .mhl{height:39px}
+html .mdraw{width:min(232px,calc(100vw - 20px));padding:6px;gap:3px}
+html .mdraw .mitem{min-height:46px;gap:11px;padding:0 16px;font-size:.99rem}
+html .mdraw .mitem svg{width:20px;height:20px}
+html .mdraw .msel,html .mdraw .mhl{height:46px}
 }
 /* ---- light version: keeps movement and gradients, drops the costly effects ---- */
 html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -1571,17 +1549,34 @@ html.lite nav.glass,html.lite .mdraw,html.lite .seg.glass{background-color:#f6f8
 html.lite[data-theme=dark] nav.glass,html.lite[data-theme=dark] .mdraw,html.lite[data-theme=dark] .seg.glass{background-color:#111a3c!important}
 html.lite section.glass,html.lite .banner,html.lite .hero.glass{box-shadow:0 2px 8px rgba(15,30,80,.1)}
 html.lite .mdraw::before,html.lite .mgl{display:none}
-/* the moving card becomes a moving gradient */
-html.lite .hero.glass>canvas.flag,html.lite .card3d .face>canvas.flag{display:none}
-html.lite .hero.glass,html.lite .card3d .face{background:linear-gradient(115deg,#082199 0 22%,#c9cfe2 45%,#ea1d25 70% 100%)!important;background-size:170% 100%!important;animation:liteflag 10s ease-in-out infinite alternate}
-@keyframes liteflag{from{background-position:0 0}to{background-position:100% 0}}
-/* intro */
-html.lite .in-bg::before,html.lite .in-bg::after,html.lite .in-rays,html.lite .in-ripple,html.lite .in-glint,html.lite .in-flare{display:none}
-html.lite .in-orbit{filter:none}
-html.lite .go .in-mark img{animation-name:liteLogo}
-html.lite .go .in-title span{animation-name:liteWord,inShine}
-@keyframes liteLogo{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-@keyframes liteWord{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+/* no loading intro */
+html.lite .kintro{display:none}
+/* light mode button */
+.lite-btn{position:fixed;z-index:8;inset-inline-end:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;align-items:center;gap:7px;height:40px;padding:0 15px 0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--head);box-shadow:0 6px 18px rgba(11,27,77,.22);font:600 .82rem 'Inter',Cairo,system-ui,sans-serif;cursor:pointer;transition:transform .2s,background-color .25s,color .25s}
+.lite-btn:active{transform:scale(.93)}
+.lite-btn svg{width:17px;height:17px;flex:none;fill:currentColor}
+.lite-btn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+html.mopen .lite-btn,html.splashing .lite-btn{display:none}
 </style>
+<script>
+/* button that turns the heavy effects off and on */
+(function(){
+var root=document.documentElement,b=document.createElement('button');
+var TXT={en:['Light mode','Turn off heavy effects'],fr:['Mode l\u00e9ger','D\u00e9sactiver les effets lourds'],ar:['\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062e\u0641\u064a\u0641','\u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u062a\u0623\u062b\u064a\u0631\u0627\u062a \u0627\u0644\u062b\u0642\u064a\u0644\u0629']};
+b.type='button';b.className='lite-btn';
+b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 10-13h-7z"/></svg><span></span>';
+function paint(){
+  var t=TXT[root.lang.slice(0,2)]||TXT.en;
+  b.lastChild.textContent=t[0];b.title=t[1];b.setAttribute('aria-pressed',root.classList.contains('lite'));
+}
+b.onclick=function(){
+  var on=root.classList.toggle('lite');
+  try{localStorage.setItem('atam-lite',on?'1':'0')}catch(e){}
+  paint();
+};
+document.body.appendChild(b);paint();
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
 </body>
 </html>
