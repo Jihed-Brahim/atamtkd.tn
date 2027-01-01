@@ -5,7 +5,6 @@
 <script>/* PC: swallow rapid repeat clicks on the logo so the 5-click shortcut can't trigger */
 (()=>{let last=0;addEventListener('click',e=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||!e.target.closest?.('.brand'))return;const now=Date.now();if(now-last<1500){e.preventDefault();e.stopImmediatePropagation()}last=now},true)})();</script>
 <meta charset="utf-8">
-<script>/* light version: only when the visitor chose it */try{if(localStorage.getItem('atam-lite')==='1')document.documentElement.classList.add('lite')}catch(e){}</script>
 <meta name="theme-color" content="#0b1b4d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amateurs Taekwondo Association Monastir</title>
@@ -1582,7 +1581,6 @@ function paint(){
 }
 b.onclick=function(){
   var on=root.classList.toggle('lite');
-  try{localStorage.setItem('atam-lite',on?'1':'0')}catch(e){}
   paint();
 };
 document.body.appendChild(b);paint();
