@@ -1554,12 +1554,12 @@ html.lite .mdraw::before,html.lite .mgl{display:none}
 html.lite .panel{animation:none!important}
 html.lite .panel *{animation-delay:0s!important}
 html.lite .panel .w{animation:none;opacity:1;transform:none;filter:none}
-/* menu: a short slide and fade, nothing else moves */
-html.lite .mdraw{border-radius:24px;transform:translate3d(0,-10px,0);opacity:0;box-shadow:0 8px 20px rgba(11,27,77,.2);transition:transform .2s ease-out,opacity .16s linear,visibility 0s .2s}
-html.lite.mopen .mdraw{border-radius:24px;transform:none;opacity:1;transition:transform .2s ease-out,opacity .16s linear,visibility 0s}
-html.lite .mdraw .mitem,html.lite.mopen .mdraw .mitem{translate:none;opacity:1;transition:none}
+/* menu: same grow-from-the-button animation, using only movement and fading */
+html.lite .mdraw{border-radius:30px;box-shadow:0 8px 20px rgba(11,27,77,.2);transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .1s linear .2s,visibility 0s .3s}
+html.lite.mopen .mdraw{transition:transform .34s cubic-bezier(.22,.8,.24,1),opacity .08s linear,visibility 0s}
+html.lite .mdraw .mitem{will-change:translate,opacity}
+html.lite.mopen .mdraw .mitem{transition:opacity .18s linear calc(var(--i)*28ms + 70ms),translate .26s cubic-bezier(.22,.8,.24,1) calc(var(--i)*28ms + 70ms)}
 html.lite .mdraw .mitem svg,html.lite .mdraw .mitem span{transition:none;will-change:auto}
-html.lite .menu-btn i{transition:transform .2s,opacity .2s}
 /* no loading intro */
 html.lite .kintro{display:none}
 /* light mode button */
