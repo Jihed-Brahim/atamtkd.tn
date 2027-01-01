@@ -5,6 +5,9 @@
 <script>/* PC: swallow rapid repeat clicks on the logo so the 5-click shortcut can't trigger */
 (()=>{let last=0;addEventListener('click',e=>{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||!e.target.closest?.('.brand'))return;const now=Date.now();if(now-last<1500){e.preventDefault();e.stopImmediatePropagation()}last=now},true)})();</script>
 <meta charset="utf-8">
+<script>/* restore saved language/theme from cookies */
+try{['lang','theme'].forEach(k=>{const m=document.cookie.match('(?:^|; )atam_'+k+'=(en|fr|ar|light|dark)');if(m&&!localStorage.getItem('atam-'+k))localStorage.setItem('atam-'+k,m[1])})}catch(e){}</script>
+
 <meta name="theme-color" content="#0b1b4d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amateurs Taekwondo Association Monastir</title>
@@ -1587,5 +1590,47 @@ document.body.appendChild(b);paint();
 new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
+<style>
+.ck{position:fixed;z-index:90;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;padding:18px;border-radius:18px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.ck p{margin:0 0 12px;font-size:.9rem;line-height:1.6}
+.ck div{display:flex;gap:8px;flex-wrap:wrap}
+.ck button,.ck-open button{font:inherit;font-size:.85rem;font-weight:600;border-radius:999px;cursor:pointer}
+.ck button{flex:1;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--soft2);color:var(--head)}
+.ck-open{background:var(--hero);text-align:center;padding:0 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.ck-open button{background:none;border:0;color:rgba(255,255,255,.75);text-decoration:underline;padding:10px}
+</style>
+<script>(()=>{
+const TXT={
+en:['We use cookies to remember your language and theme, and save pages on your device so the site loads faster and opens offline.','Accept','Essential only','Cookie settings'],
+fr:['Des cookies pour retenir votre langue et votre thème, et une copie des pages sur votre appareil : le site s’affiche plus vite, même hors ligne.','Accepter','Essentiels uniquement','Gérer les cookies'],
+ar:['نستعمل ملفات تعريف الارتباط لتذكّر لغتكم ومظهركم المفضّل، ونحفظ الصفحات على جهازكم ليفتح الموقع أسرع وحتى دون اتصال.','موافق','الضرورية فقط','إعدادات ملفات الارتباط']};
+const root=document.documentElement,secure=location.protocol==='https:'?';Secure':'';
+const T=()=>TXT[(root.lang||'en').slice(0,2)]||TXT.en;
+const get=n=>(document.cookie.match('(?:^|; )'+n+'=([^;]*)')||[])[1];
+const put=(n,v,days)=>{document.cookie=n+'='+v+';path=/;max-age='+days*86400+';SameSite=Lax'+secure};
+const store=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+let choice=get('atam_consent')||store('atam-consent'),box;
+function sync(){if(choice!=='all')return;for(const k of ['lang','theme']){const v=store('atam-'+k);if(v)put('atam_'+k,v,365)}}
+async function apply(){
+  if(choice==='all'){sync();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});return}
+  put('atam_lang','',0);put('atam_theme','',0);
+  try{if('serviceWorker' in navigator)for(const r of await navigator.serviceWorker.getRegistrations())if(r.active?.scriptURL.endsWith('/sw.js'))await r.unregister();
+    if(window.caches)for(const k of await caches.keys())if(k.startsWith('atam-'))await caches.delete(k)}catch(e){}
+}
+function choose(v){choice=v;put('atam_consent',v,180);try{localStorage.setItem('atam-consent',v)}catch(e){}box.remove();box=null;apply()}
+const wrap=document.createElement('div');wrap.className='ck-open';
+const opener=document.createElement('button');opener.type='button';opener.onclick=show;wrap.append(opener);
+document.querySelector('footer').after(wrap);
+function label(){const t=T();opener.textContent=t[3];if(box)box.querySelectorAll('p,button').forEach((e,i)=>e.textContent=t[i])}
+function show(){
+  if(box)return;
+  box=document.createElement('section');box.className='ck';box.setAttribute('aria-label','Cookies');
+  box.innerHTML='<p></p><div><button type="button"></button><button type="button"></button></div>';
+  const b=box.querySelectorAll('button');b[0].onclick=()=>choose('all');b[1].onclick=()=>choose('essential');
+  document.body.append(box);label();
+}
+new MutationObserver(()=>{label();sync()}).observe(root,{attributeFilter:['lang','data-theme']});
+label();if(choice)apply();else show();
+})();</script>
 </body>
 </html>
