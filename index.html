@@ -821,6 +821,7 @@ let inited=false;
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function curTxt(el,saved){const l=document.documentElement.lang,k=el.dataset.i18n;if(k){if(l==='en')return el.dataset.en!=null?el.dataset.en:saved;const d=T[l];if(d&&d[k]!=null)return d[k]}return saved}
 function revealPanel(panel){
+  if(document.documentElement.classList.contains('lite'))return;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const bar=document.querySelector('.lbar');bar.classList.remove('run');void bar.offsetWidth;bar.classList.add('run');
   [...panel.querySelectorAll('.vibe,.vis,.banner,.carousel-wrap,.tenets span,.word,.socials')].forEach((b,i)=>b.style.setProperty('--rd',Math.min(i*70,700)+'ms'));
@@ -1051,7 +1052,7 @@ img.data[k+3]=255}
 list.forEach(function(g){if(g.canvas.parentNode!==g.el)g.el.appendChild(g.canvas);g.putImageData(img,0,0)})}
 function tick(now){
 requestAnimationFrame(tick);
-var dt=Math.min((now-last)/1000,FF?.1:.05);if(dt<(FF?.066:.03)||document.querySelector('.mstage,.kintro'))return;last=now;
+var dt=Math.min((now-last)/1000,FF?.1:.05);if(dt<(FF?.066:.03)||document.querySelector('.mstage,.kintro,html.lite.mopen'))return;last=now;
 P.forEach(function(p){
 if(now>p.next){p.tx=rnd();p.ty=rnd();p.next=now+1500+Math.random()*3000}
 p.vx+=((p.tx-p.x)*.9-p.vx*1.4)*dt;p.vy+=((p.ty-p.y)*.9-p.vy*1.4)*dt;
@@ -1549,6 +1550,16 @@ html.lite nav.glass,html.lite .mdraw,html.lite .seg.glass{background-color:#f6f8
 html.lite[data-theme=dark] nav.glass,html.lite[data-theme=dark] .mdraw,html.lite[data-theme=dark] .seg.glass{background-color:#111a3c!important}
 html.lite section.glass,html.lite .banner,html.lite .hero.glass{box-shadow:0 2px 8px rgba(15,30,80,.1)}
 html.lite .mdraw::before,html.lite .mgl{display:none}
+/* pages and text appear at once */
+html.lite .panel{animation:none!important}
+html.lite .panel *{animation-delay:0s!important}
+html.lite .panel .w{animation:none;opacity:1;transform:none;filter:none}
+/* menu: a short slide and fade, nothing else moves */
+html.lite .mdraw{border-radius:24px;transform:translate3d(0,-10px,0);opacity:0;box-shadow:0 8px 20px rgba(11,27,77,.2);transition:transform .2s ease-out,opacity .16s linear,visibility 0s .2s}
+html.lite.mopen .mdraw{border-radius:24px;transform:none;opacity:1;transition:transform .2s ease-out,opacity .16s linear,visibility 0s}
+html.lite .mdraw .mitem,html.lite.mopen .mdraw .mitem{translate:none;opacity:1;transition:none}
+html.lite .mdraw .mitem svg,html.lite .mdraw .mitem span{transition:none;will-change:auto}
+html.lite .menu-btn i{transition:transform .2s,opacity .2s}
 /* no loading intro */
 html.lite .kintro{display:none}
 /* light mode button */
