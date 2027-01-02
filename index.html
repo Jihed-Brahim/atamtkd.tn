@@ -782,6 +782,15 @@ document.documentElement.classList.add('splashing','flying');
 #news .nall h3{font-size:.95rem}
 @media(max-width:640px){#news .nall{grid-template-columns:repeat(2,minmax(0,1fr))}#news .ngrid h3{font-size:1.25rem}}
 </style>
+<style>
+#news .ngrid{display:block;overflow:hidden;overflow:clip;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#news .ngrid.still{overflow-x:auto;touch-action:pan-x pan-y}
+#news .ntrack{display:flex;width:max-content;will-change:transform}
+#news .ntrack .ncard{flex:0 0 min(560px,80vw);margin-right:16px;transition:none;-webkit-user-drag:none}
+#news .ntrack .ncard:hover{transform:none}
+#news .nt{font-weight:700;color:var(--head);font-size:1.5rem;line-height:1.35}
+@media(max-width:640px){#news .nt{font-size:1.25rem}}
+</style>
 <section id="news" class="glass panel" hidden>
     <h2 data-i18n="h_news">News</h2>
     <p data-i18n="p_news">Club announcements and upcoming events will appear here soon.</p>
@@ -793,31 +802,40 @@ document.documentElement.classList.add('splashing','flying');
   </section>
 <script>
 (()=>{const row=document.querySelector('#news .ngrid'),all=document.querySelector('#news .nall');if(!row||!all)return;
-let sig='';
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,SPEED=90,track=document.createElement('div');
+track.className='ntrack';row.dir='ltr';row.classList.toggle('still',still);row.append(track);
+let sig='',anim=null,half=0,hover=false,drag=null,dragged=false;
+const rtl=()=>document.documentElement.dir==='rtl';
+function state(){if(!anim)return;if(hover||drag||row.querySelector(':focus-visible'))anim.pause();else anim.play()}
+function build(){const w=track.scrollWidth/2;if(still||!w)return;
+  const p=anim?(anim.effect.getComputedTiming().progress||0):0;anim?.cancel();half=w;
+  const a='translate3d(0,0,0)',b='translate3d('+(-w)+'px,0,0)',d=w/SPEED*1000;
+  anim=track.animate([{transform:rtl()?b:a},{transform:rtl()?a:b}],{duration:d,iterations:Infinity});anim.currentTime=p*d;state()}
 function sync(){const top=[...all.children].slice(0,4),k=document.documentElement.lang+top.map(c=>c.getAttribute('href')+c.textContent.replace(/\s+/g,'')+(c.querySelector('img')?.src||'')).join('|');
-  if(k===sig)return;sig=k;const line=[];while(top.length&&line.length<Math.max(6,top.length))top.forEach((c,i)=>{const x=c.cloneNode(true);if(line.length>=top.length){x.tabIndex=-1;x.setAttribute('aria-hidden','true')}line.push(x)});row.replaceChildren(...line);row.scrollLeft=0}
+  if(k===sig)return;sig=k;
+  const line=[];while(top.length&&line.length<Math.max(6,top.length))line.push(...top);
+  const make=(c,extra)=>{const x=c.cloneNode(true),h=x.querySelector('h3');x.dir=rtl()?'rtl':'ltr';x.draggable=false;
+    if(h){const t=document.createElement('span');t.className='nt';t.dir='auto';t.textContent=h.textContent;h.replaceWith(t)}
+    if(extra){x.tabIndex=-1;x.setAttribute('aria-hidden','true')}return x};
+  const first=line.map((c,i)=>make(c,i>=top.length));
+  track.replaceChildren(...first,...(still?[]:line.map(c=>make(c,true))));
+  anim?.cancel();anim=null;build()}
 new MutationObserver(sync).observe(all,{childList:true,subtree:true,characterData:true});
 new MutationObserver(()=>setTimeout(sync)).observe(document.documentElement,{attributeFilter:['lang']});
+new ResizeObserver(()=>{if(Math.abs(track.scrollWidth/2-half)>1||!anim)build()}).observe(track);
 sync();
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-let pos=0,last=0,hover=false,touch=false,until=0,back=1;
-const wait=()=>{until=performance.now()+2500};
-row.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});
-row.addEventListener('pointerleave',()=>{hover=false});
-row.addEventListener('touchstart',()=>{touch=true},{passive:true});
-['touchend','touchcancel'].forEach(n=>row.addEventListener(n,()=>{touch=false;wait()},{passive:true}));
-row.addEventListener('wheel',wait,{passive:true});
-function tick(t){const dt=Math.min(50,t-last);last=t;requestAnimationFrame(tick);
-  const first=row.firstElementChild;if(!first||!row.clientWidth){pos=0;return}
-  const max=row.scrollWidth-row.clientWidth;if(max<2)return;
-  const sign=document.documentElement.dir==='rtl'?-1:1,now=Math.abs(row.scrollLeft);
-  if(Math.abs(now-pos)>2)pos=now;
-  if(hover||touch||t<until||row.querySelector(':focus-visible'))return;
-  const step=first.offsetWidth+16;
-  if(max>step+2){back=1;pos+=dt*.09;if(pos>=step){row.append(first);pos-=step}}
-  else{pos=Math.max(0,Math.min(max,pos+back*dt*.09));if(pos>=max)back=-1;else if(pos<=0)back=1}
-  row.scrollLeft=sign*pos}
-requestAnimationFrame(tick)})();
+row.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;state()}});
+row.addEventListener('pointerleave',()=>{hover=false;state()});
+row.addEventListener('pointerdown',e=>{dragged=false;if(!anim||e.button)return;drag={x:e.clientX,t:anim.currentTime,id:e.pointerId};state()});
+row.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;
+  if(!dragged&&Math.abs(dx)>6){dragged=true;row.setPointerCapture(drag.id)}
+  if(!dragged)return;const d=anim.effect.getTiming().duration,t=drag.t+(rtl()?dx:-dx)/SPEED*1000;anim.currentTime=((t%d)+d)%d});
+const up=()=>{if(drag){drag=null;state()}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+row.addEventListener('click',e=>{if(dragged){e.preventDefault();e.stopPropagation();dragged=false}},true);
+row.addEventListener('focusin',e=>{const c=e.target.closest('.ncard');if(anim&&c&&c.matches(':focus-visible')){const p=c.offsetLeft/half;anim.currentTime=(rtl()?1-p:p)*anim.effect.getTiming().duration}state()});
+row.addEventListener('focusout',()=>setTimeout(state));
+})();
 </script>
 
 
