@@ -745,23 +745,65 @@ document.documentElement.classList.add('splashing','flying');
   </section>
 
   <style>
+.nall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:6px}
+.ncard{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line);text-decoration:none;color:inherit;transition:transform .25s,box-shadow .25s}
+.ncard:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(11,27,77,.2)}
+.ncover{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;aspect-ratio:16/10;padding:18px;overflow:hidden;color:#fff;background:linear-gradient(140deg,#0b1b4d 35%,#22399f)}
+.ncover::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--red)}
+.ncover::after{content:"";position:absolute;inset-inline-end:-50px;top:-50px;width:180px;height:180px;border-radius:50%;border:26px solid rgba(255,255,255,.07)}
+.ncover b{font:800 clamp(2.8rem,7vw,4.2rem)/1 'Barlow Condensed','Inter',sans-serif;align-self:flex-start}
+
+.ncover i{width:56px;height:6px;border-radius:3px;background:#fff;opacity:.6;margin-bottom:12px}
+.ncover>span{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.9rem;color:#ff8a8f}
+[lang=ar] .ncover>span{letter-spacing:0}
+.ncover.mem{background:linear-gradient(140deg,#11152a,#3a4162)}
+.ncover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nbody{display:flex;flex-direction:column;gap:6px;flex:1;padding:14px 18px 18px;border-top:3px solid var(--red)}
+.nbody time{font-size:.8rem;color:var(--muted)}
+.nbody h3{margin:0;font-size:1.2rem;line-height:1.35;text-transform:none;letter-spacing:0}
+@media(max-width:640px){.nall{grid-template-columns:1fr}}
+#news .nhead{margin:22px 0 10px}
+</style>
+<style>
 #news .ngrid{display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;padding:6px 0 14px}
 #news .ngrid::-webkit-scrollbar{display:none}
-#news .ngrid:empty{display:none}
-#news .ngrid>article{flex:0 0 min(340px,82%);display:flex;flex-direction:column;margin:0!important;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
-#news .ngrid>article::before{content:"";order:-2;flex:none;height:5px;background:var(--red)}
-#news .ngrid>article>img{order:-1;width:100%!important;max-width:none!important;height:210px!important;max-height:none!important;object-fit:cover;border-radius:0!important;margin:0 0 12px!important}
-#news .ngrid>article>.datebadge{align-self:flex-start;margin:12px 16px 4px}
-#news .ngrid>article>h3{margin:4px 16px 0!important;font-size:1.2rem!important;line-height:1.35;text-transform:none;letter-spacing:0}
-#news .ngrid>article>p{margin:8px 16px 16px!important;font-size:1rem!important}
+#news .ngrid .ncard{flex:0 0 min(340px,82%)}
 </style>
 <section id="news" class="glass panel" hidden>
     <h2 data-i18n="h_news">News</h2>
-    <p data-i18n="p_news">Club announcements and upcoming events will appear here soon.</p>
+    <p data-i18n="p_news">Our club news and the latest from Tunisian taekwondo.</p>
+    <h3 class="nhead" data-i18n="nw_latest">Latest</h3>
     <div class="ngrid"></div>
+    <h3 class="nhead" data-i18n="nw_all">All news</h3>
+    <div class="nall">
+      <a class="ncard" href="https://www.gulf-times.com/article/741098/qatar/qatar-taekwondo-squad-completes-tunisia-camp-for-2027-season" target="_blank" rel="noopener">
+        <span class="ncover"><b dir="ltr">29.12</b><span data-i18n="nw1l">Training camp</span></span>
+        <span class="nbody"><time datetime="2026-12-29" data-i18n="nw1d">29 December 2026</time><h3 data-i18n="nw1t">Qatar’s team ends its camp in Tunisia alongside Tunisia’s champions</h3></span>
+      </a>
+      <a class="ncard" href="https://fr.allafrica.com/stories/202612190054.html" target="_blank" rel="noopener">
+        <span class="ncover"><b dir="ltr">18.12</b><span data-i18n="nw2l">Federation</span></span>
+        <span class="nbody"><time datetime="2026-12-18" data-i18n="nw2d">18 December 2026</time><h3 data-i18n="nw2t">Ministry dissolves the federation board and names a provisional one</h3></span>
+      </a>
+      <a class="ncard" href="https://www.alchourouk.com/article/%D8%A7%D9%84%D8%AA%D8%A7%D9%8A%D9%83%D9%88%D8%A7%D9%86%D8%AF%D9%88-%D8%A7%D9%84%D8%AA%D9%88%D9%86%D8%B3%D9%8A-%D9%8A%D9%81%D9%82%D8%AF-%D8%A3%D8%AD%D8%AF-%D8%B5%D8%A7%D9%86%D8%B9%D9%8A-%D8%A5%D9%86%D8%AC%D8%A7%D8%B2%D8%A7%D8%AA%D9%87-%D8%A7%D9%84%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE%D9%8A%D8%A9" target="_blank" rel="noopener">
+        <span class="ncover mem"><i></i><span data-i18n="nw3l">In memory</span></span>
+        <span class="nbody"><time datetime="2026-12-16" data-i18n="nw3d">16 December 2026</time><h3 data-i18n="nw3t">Tunisian taekwondo mourns its former Kazakh national coach, Sultanov</h3></span>
+      </a>
+      <a class="ncard" href="https://www.lapresse.tn/2026/12/05/taekwondo-huit-medailles-pour-la-tunisie-a-brazzaville-dont-quatre-en-or" target="_blank" rel="noopener">
+        <span class="ncover"><b dir="ltr">8</b><span data-i18n="nw4l">Medals in Brazzaville</span></span>
+        <span class="nbody"><time datetime="2026-12-04" data-i18n="nw4d">4 December 2026</time><h3 data-i18n="nw4t">Eight medals for Tunisia at the African President’s Cup, four of them gold</h3></span>
+      </a>
+    </div>
+  
   </section>
 <script>
-(()=>{const row=document.querySelector('#news .ngrid');if(!row||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+(()=>{const row=document.querySelector('#news .ngrid'),all=document.querySelector('#news .nall');if(!row||!all)return;
+let sig='';
+function sync(){const top=[...all.children].slice(0,4),k=document.documentElement.lang+top.map(c=>c.getAttribute('href')+c.textContent.replace(/\s+/g,'')+(c.querySelector('img')?.src||'')).join('|');
+  if(k===sig)return;sig=k;row.replaceChildren(...top.map(c=>c.cloneNode(true)));row.scrollLeft=0}
+new MutationObserver(sync).observe(all,{childList:true,subtree:true,characterData:true});
+new MutationObserver(()=>setTimeout(sync)).observe(document.documentElement,{attributeFilter:['lang']});
+sync();
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 let pos=0,last=0,hover=false,touch=false,until=0,back=1;
 const wait=()=>{until=performance.now()+2500};
 row.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});
@@ -837,6 +879,10 @@ Object.assign(T.ar,{nav_members:'الأعضاء',h_members:'الأعضاء',p_me
 Object.assign(T.fr,{m_name:'Nom complet',m_gender:'Sexe',m_belt:'Ceinture',m_cat:'Catégorie',m_male:'Homme',m_dan1:'Ceinture noire 1er Dan',m_senior:'Senior',m_n1:'Jihed BRAHIM',m_n2:'Ayoub IBRAHIM'});
 Object.assign(T.ar,{m_name:'الاسم الكامل',m_gender:'الجنس',m_belt:'الحزام',m_cat:'الصنف',m_male:'ذكر',m_dan1:'حزام أسود 1 دان',m_senior:'أكابر',m_n1:'جهاد ابراهيم',m_n2:'أيوب إبراهيم'});
 Object.assign(T.ar,{nav_documents:'الوثائق',h_documents:'الوثائق',p_documents:'ستتوفر استمارات التسجيل ووثائق النادي هنا قريبًا.'});
+Object.assign(T.fr,{"nw1d": "29 décembre 2026", "nw1l": "Stage d’entraînement", "nw1t": "L’équipe du Qatar termine son stage en Tunisie aux côtés des champions tunisiens", "nw2d": "18 décembre 2026", "nw2l": "Fédération", "nw2t": "Le ministère dissout le bureau fédéral et nomme un bureau provisoire", "nw3d": "16 décembre 2026", "nw3l": "Hommage", "nw3t": "Le taekwondo tunisien pleure son ancien entraîneur national kazakh, Sultanov", "nw4d": "4 décembre 2026", "nw4l": "Médailles à Brazzaville", "nw4t": "Huit médailles pour la Tunisie à la Coupe du président d’Afrique, dont quatre en or", "p_news": "Les dernières nouvelles du taekwondo tunisien. Touchez une carte pour lire l’article."});
+Object.assign(T.ar,{"nw1d": "29 ديسمبر 2026", "nw1l": "تربص تدريبي", "nw1t": "منتخب قطر يختتم تربصه في تونس إلى جانب أبطالنا", "nw2d": "18 ديسمبر 2026", "nw2l": "الجامعة", "nw2t": "الوزارة تحلّ المكتب الجامعي وتعيّن مكتبا مؤقتا", "nw3d": "16 ديسمبر 2026", "nw3l": "في الذاكرة", "nw3t": "التايكواندو التونسي ينعى المدرب الكازاخي يسبول سلطانوف", "nw4d": "4 ديسمبر 2026", "nw4l": "ميداليات في برازافيل", "nw4t": "ثماني ميداليات لتونس في كأس الرئيس لإفريقيا منها أربع ذهبيات", "p_news": "آخر أخبار التايكواندو التونسي. اضغط على البطاقة لقراءة المقال."});
+Object.assign(T.fr,{"p_news": "Les nouvelles de notre club et du taekwondo tunisien.", "nw_latest": "À la une", "nw_all": "Toutes les actualités"});
+Object.assign(T.ar,{"p_news": "أخبار نادينا وآخر أخبار التايكواندو التونسي.", "nw_latest": "الأحدث", "nw_all": "كل الأخبار"});
 let saved='en';try{saved=localStorage.getItem('atam-lang')||'en'}catch(e){}
 if(saved!=='en'&&T[saved])setLang(saved);
 const seg=document.querySelector('.seg'),tabs=[...seg.querySelectorAll('[data-tab]')],thumb=seg.querySelector('.thumb'),panels=tabs.map(t=>document.getElementById(t.dataset.tab));
@@ -1309,10 +1355,20 @@ document.head.append(css);
 for(const [sec,kind] of [['news','news'],['achievements','achievement'],['documents','document']]){
   const s=document.getElementById(sec),rows=(p.data||[]).filter(r=>r.kind===kind);
   if(!s||!rows.length)continue;
-  if(kind==='news'){const row=s.querySelector('.ngrid');s.querySelectorAll(':scope>p').forEach(x=>x.style.display='none');
-    const fill=()=>{row.textContent='';for(const r of rows)row.append(card(r,kind,tr()))};
+  if(kind==='news'){const box=s.querySelector('.nall');
+    const fill=()=>{box.querySelectorAll('[data-post]').forEach(x=>x.remove());
+      const ar=document.documentElement.lang.startsWith('ar');
+      for(const r of rows){const a=el('a');a.className='ncard';a.href='#post-'+r.id;a.dataset.post=r.id;
+        const [y,mo,day]=r.date.split('-'),c=el('span'),b=el('span'),t=el('time',new Date(r.date+'T12:00').toLocaleDateString(tr()[8],{day:'numeric',month:'long',year:'numeric'})),h=el('h3',ar&&r.title_ar||r.title);
+        c.className='ncover';b.className='nbody';t.dateTime=r.date;h.dir='auto';
+        if(r.photo){const i=el('img');i.src=r.photo;i.alt='';c.append(i)}
+        else{const n=el('b',day+'.'+mo);n.dir='ltr';c.append(n,el('span',ar?'نادينا':document.documentElement.lang==='fr'?'Notre club':'Our club'))}
+        b.append(t,h);a.append(c,b);
+        const next=[...box.children].find(x=>x.querySelector('time').getAttribute('datetime')<=r.date);box.insertBefore(a,next||null)}};
+    const open=id=>{const r=rows.find(x=>String(x.id)===id);if(r)openArticle(card(r,kind,tr()))};
+    s.addEventListener('click',e=>{const a=e.target.closest('[data-post]');if(a){e.preventDefault();open(a.dataset.post)}});
     fill();redraws.push(fill);
-    const hit=[...row.children].find(c=>'#post-'+c.dataset.id===location.hash);if(hit)setTimeout(()=>openArticle(hit),0);
+    if(location.hash.startsWith('#post-'))setTimeout(()=>open(location.hash.slice(6)),0);
     continue}
   s.querySelectorAll(':scope>p').forEach(x=>x.style.display='none');
   const bar=el('div'),btn=el('button'),panel=el('div'),clear=el('button'),none=el('p'),list=el('div'),pick=[0,0,0];
